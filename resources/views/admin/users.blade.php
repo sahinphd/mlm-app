@@ -760,7 +760,9 @@
                         <div class="w-full bg-gray-50 dark:bg-meta-4 rounded-xl p-3 space-y-1.5 text-xs">
                             <div class="flex justify-between border-b border-stroke dark:border-strokedark pb-1">
                                 <span class="font-semibold text-gray-600 dark:text-gray-300">Phone:</span>
-                                <span class="text-black dark:text-white font-mono">${data.phone}</span>
+                                ${data.phone && data.phone !== '-'
+                                    ? `<a href="tel:${String(data.phone).replace(/[^\d+]/g, '')}" class="text-blue-600 dark:text-blue-400 hover:underline font-mono">${$('<div>').text(data.phone).html()}</a>`
+                                    : '<span class="text-gray-400 font-mono">N/A</span>'}
                             </div>
                             <div class="flex justify-between border-b border-stroke dark:border-strokedark pb-1">
                                 <span class="font-semibold text-gray-600 dark:text-gray-300">KYC Status:</span>

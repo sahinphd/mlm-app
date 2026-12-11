@@ -547,5 +547,6 @@ class CustomerLookupTest extends TestCase
         $indexResp = $this->actingAs($this->admin)->get('/admin/customer-lookup?q=6295409652');
         $indexResp->assertStatus(200);
         $indexResp->assertSee('6295409652', false);
+        $indexResp->assertSee("'tel:' + (customer.phone || '').replace", false);
     }
 }

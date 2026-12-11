@@ -266,7 +266,31 @@
                     <!-- Phone Row -->
                     <div class="px-4 py-2.5 flex items-center justify-between">
                         <span class="text-gray-500 dark:text-gray-400 font-medium">Phone</span>
-                        <span class="font-medium text-black dark:text-white" x-text="customer && customer.phone ? customer.phone : '+91 9876543210'"></span>
+                        <div class="flex items-center gap-2 font-medium text-black dark:text-white">
+                            <template x-if="customer && customer.has_phone">
+                                <div class="flex items-center gap-1.5">
+                                    <a :href="'tel:' + (customer.phone || '').replace(/[^\d+]/g, '')"
+                                       class="font-medium text-[#1555a8] dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+                                       title="Call customer">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                                        </svg>
+                                        <span x-text="customer.phone"></span>
+                                    </a>
+                                    <button type="button"
+                                            @click="copyText(customer.phone)"
+                                            title="Copy Phone Number"
+                                            class="text-gray-400 hover:text-black dark:hover:text-white p-0.5">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </template>
+                            <template x-if="!customer || !customer.has_phone">
+                                <span class="text-gray-400 dark:text-gray-500" x-text="customer ? (customer.phone || 'Not provided') : 'Not provided'"></span>
+                            </template>
+                        </div>
                     </div>
 
                     <!-- Current Wallet Balance Row -->
@@ -966,7 +990,14 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-500">Phone:</span>
-                    <span class="font-medium text-gray-800 dark:text-gray-200" x-text="customer ? (customer.phone || 'N/A') : ''"></span>
+                    <template x-if="customer && customer.has_phone">
+                        <a :href="'tel:' + (customer.phone || '').replace(/[^\d+]/g, '')"
+                           class="font-medium text-[#1555a8] dark:text-blue-400 hover:underline"
+                           x-text="customer.phone"></a>
+                    </template>
+                    <template x-if="!customer || !customer.has_phone">
+                        <span class="font-medium text-gray-800 dark:text-gray-200" x-text="customer ? (customer.phone || 'N/A') : ''"></span>
+                    </template>
                 </div>
             </div>
 

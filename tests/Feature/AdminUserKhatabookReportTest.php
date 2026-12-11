@@ -193,4 +193,28 @@ class AdminUserKhatabookReportTest extends TestCase
         $response->assertSee('Single-Screen Khata');
         $response->assertSee('Create New User');
     }
+
+    public function test_users_data_renders_clickable_phone_links(): void
+    {
+        $userWithPhone = User::factory()->create([
+            'name' => 'খাদিজা খাতুন',
+            'email' => 'khadija@test.com',
+            'phone' => '9153463966',
+            'role' => 'user',
+            'status' => 'active',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.users.data', ['credit_type' => 'non_creditor']));
+        $response->assertStatus(200);
+
+        $row = collect($response->json('data'))->first(fn ($r) => (int) $r[0] === $userWithPhone->id);
+        $this->assertNotNull($row);
+
+        // Table Customer/Mobile cell
+        $this->assertStringContainsString('href="tel:9153463966"', $row[2]);
+        // Expanded Details drawer Contact & Nominee card
+        $this->assertStringContainsString('href="tel:9153463966"', $row[13]);
+        // Mobile / Card view
+        $this->assertStringContainsString('href="tel:9153463966"', $row[14]);
+    }
 }
