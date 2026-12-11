@@ -490,4 +490,62 @@ class CustomerLookupTest extends TestCase
         $searchResp->assertStatus(200);
         $this->assertCount(1, $searchResp->json('transactions'));
     }
+
+    public function test_customer_lookup_handles_bengali_name_without_utf8_errors(): void
+    {
+        $bengaliUser = User::factory()->create([
+            'name' => 'রাহুল দাস',
+            'email' => 'rahul.bn@test.com',
+            'phone' => '6295409652',
+            'role' => 'user',
+            'status' => 'active',
+        ]);
+
+        Wallet::create([
+            'user_id' => $bengaliUser->id,
+            'main_balance' => 150,
+            'earning_balance' => 0,
+            'credit_balance' => 0,
+        ]);
+
+        // Search by mobile number (the exact scenario that triggered Malformed UTF-8)
+        $phoneSearch = $this->actingAs($this->admin)->getJson('/admin/customer-lookup/search?q=6295409652');
+        $phoneSearch->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'customer' => [
+                    'id' => $bengaliUser->id,
+                    'name' => 'রাহুল দাস',
+                    'initials' => 'রদ',
+                    'phone' => '6295409652',
+                ],
+            ]);
+
+        // Search directly by user_id
+        $idSearch = $this->actingAs($this->admin)->getJson('/admin/customer-lookup/search?user_id=' . $bengaliUser->id);
+        $idSearch->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'customer' => [
+                    'id' => $bengaliUser->id,
+                    'initials' => 'রদ',
+                ],
+            ]);
+
+        // Search by Bengali name
+        $nameSearch = $this->actingAs($this->admin)->getJson('/admin/customer-lookup/search?q=' . urlencode('রাহুল'));
+        $nameSearch->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'customer' => [
+                    'id' => $bengaliUser->id,
+                    'name' => 'রাহুল দাস',
+                ],
+            ]);
+
+        // Index page with pre-filled search query should render valid JSON inside Blade
+        $indexResp = $this->actingAs($this->admin)->get('/admin/customer-lookup?q=6295409652');
+        $indexResp->assertStatus(200);
+        $indexResp->assertSee('6295409652', false);
+    }
 }

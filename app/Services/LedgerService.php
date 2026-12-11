@@ -124,6 +124,28 @@ class LedgerService
     }
 
     /**
+     * Extract up to 2 UTF-8 safe initials from a customer's name.
+     */
+    public function extractInitials(?string $name, string $fallback = 'CU'): string
+    {
+        $cleanName = mb_scrub(trim((string) $name), 'UTF-8');
+        $words = preg_split('/\s+/u', $cleanName, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $initials = '';
+
+        foreach ($words as $word) {
+            $firstChar = mb_substr($word, 0, 1, 'UTF-8');
+            if ($firstChar !== '') {
+                $initials .= mb_strtoupper($firstChar, 'UTF-8');
+            }
+            if (mb_strlen($initials, 'UTF-8') >= 2) {
+                break;
+            }
+        }
+
+        return $initials !== '' ? $initials : $fallback;
+    }
+
+    /**
      * Format verified customer details for QR display and recipient resolution.
      */
     public function formatCustomerQrData(User $user): array
@@ -135,14 +157,8 @@ class LedgerService
 
         $creditAccount = $user->creditAccount;
 
-        // Initials (e.g. "VC")
-        $words = preg_split('/\s+/', trim((string) $user->name));
-        $initials = '';
-        foreach ($words as $w) {
-            if (!empty($w)) $initials .= strtoupper($w[0]);
-            if (strlen($initials) >= 2) break;
-        }
-        $initials = $initials ?: 'CU';
+        // Initials (e.g. "VC" or Bengali initials)
+        $initials = $this->extractInitials($user->name);
 
         // Mask phone: +91 ******1234
         $phone = $user->phone ?: '';
@@ -161,11 +177,11 @@ class LedgerService
         $maskedEmail = $email;
         if (str_contains($email, '@')) {
             [$namePart, $domainPart] = explode('@', $email, 2);
-            $nameLen = strlen($namePart);
+            $nameLen = mb_strlen($namePart, 'UTF-8');
             if ($nameLen <= 2) {
-                $maskedEmail = substr($namePart, 0, 1) . '*@' . $domainPart;
+                $maskedEmail = mb_substr($namePart, 0, 1, 'UTF-8') . '*@' . $domainPart;
             } else {
-                $maskedEmail = substr($namePart, 0, 2) . str_repeat('*', min(4, $nameLen - 2)) . '@' . $domainPart;
+                $maskedEmail = mb_substr($namePart, 0, 2, 'UTF-8') . str_repeat('*', min(4, $nameLen - 2)) . '@' . $domainPart;
             }
         }
 

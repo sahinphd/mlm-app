@@ -521,13 +521,7 @@ class CustomerLookupController extends Controller
         $creditAccount = $user->creditAccount;
 
         // Generate initials for avatar badge (e.g. "VC" for Vatsala Choudhary)
-        $words = preg_split('/\s+/', trim((string) $user->name));
-        $initials = '';
-        foreach ($words as $w) {
-            if (!empty($w)) $initials .= strtoupper($w[0]);
-            if (strlen($initials) >= 2) break;
-        }
-        $initials = $initials ?: 'CU';
+        $initials = $this->ledgerService->extractInitials($user->name);
 
         // Khatabook style ID: CUST-10524
         $custId = 'CUST-' . (10000 + (int) $user->id);

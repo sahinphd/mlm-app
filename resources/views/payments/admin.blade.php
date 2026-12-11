@@ -193,7 +193,7 @@
                             <td class="py-4 px-4 xl:pl-6">
                                 <div class="flex items-center gap-3">
                                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-sm">
-                                        {{ strtoupper(substr($r->user?->name ?? 'U', 0, 1)) }}
+                                        {{ mb_strtoupper(mb_substr($r->user?->name ?? 'U', 0, 1, 'UTF-8'), 'UTF-8') }}
                                     </div>
                                     <div>
                                         <h5 class="font-semibold text-black dark:text-white text-sm">

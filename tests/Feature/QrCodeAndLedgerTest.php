@@ -282,4 +282,36 @@ class QrCodeAndLedgerTest extends TestCase
         $this->assertEquals(100.00, (float) $ledger->amount);
         $this->assertEquals(100.00, (float) $ledger->resulting_balance);
     }
+
+    public function test_resolve_recipient_handles_bengali_name_without_utf8_errors(): void
+    {
+        $bengaliUser = User::factory()->create([
+            'name' => 'সৌম্যজিৎ সেন',
+            'email' => 'soumyajit.bn@test.com',
+            'phone' => '9876543299',
+            'role' => 'user',
+            'status' => 'active',
+        ]);
+
+        Wallet::create([
+            'user_id' => $bengaliUser->id,
+            'main_balance' => 300.00,
+            'earning_balance' => 0,
+            'credit_balance' => 0,
+        ]);
+
+        $response = $this->actingAs($this->sender)->postJson(route('wallet.resolve-recipient'), [
+            'code' => 'CUST:' . $bengaliUser->id,
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'recipient' => [
+                    'id' => $bengaliUser->id,
+                    'name' => 'সৌম্যজিৎ সেন',
+                    'initials' => 'সস',
+                ],
+            ]);
+    }
 }

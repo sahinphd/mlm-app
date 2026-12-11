@@ -316,19 +316,19 @@ class UserController extends Controller
             $canQuickOnboard = ($u->status === 'pending' || $u->kyc_status === 'pending');
 
             // Khatabook Circular Initials Avatar
-            $nameClean = trim($u->name);
-            $nameParts = preg_split('/\s+/', $nameClean);
+            $nameClean = mb_scrub(trim((string) $u->name), 'UTF-8');
+            $nameParts = preg_split('/\s+/u', $nameClean, -1, PREG_SPLIT_NO_EMPTY) ?: [];
             $initials = '';
             if (!empty($nameParts[0])) {
-                $initials .= mb_substr($nameParts[0], 0, 1);
+                $initials .= mb_substr($nameParts[0], 0, 1, 'UTF-8');
             }
             if (count($nameParts) > 1 && !empty($nameParts[count($nameParts) - 1])) {
-                $initials .= mb_substr($nameParts[count($nameParts) - 1], 0, 1);
+                $initials .= mb_substr($nameParts[count($nameParts) - 1], 0, 1, 'UTF-8');
             }
-            if (empty($initials)) {
+            if ($initials === '') {
                 $initials = 'CU';
             }
-            $initials = strtoupper($initials);
+            $initials = mb_strtoupper($initials, 'UTF-8');
 
             $colorPalettes = [
                 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800',

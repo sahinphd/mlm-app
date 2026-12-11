@@ -91,7 +91,7 @@
 						@if(auth()->user()->avatar_url)
 							<img src="{{ auth()->user()->avatar_url }}" alt="Avatar" class="h-full w-full object-cover">
 						@else
-							{{ substr(auth()->user()->name, 0, 1) }}
+							{{ mb_substr(auth()->user()->name ?? 'A', 0, 1, 'UTF-8') }}
 						@endif
 					</div>
 					<span class="hidden sm:block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">{{ explode(' ', auth()->user()->name)[0] }}</span>
