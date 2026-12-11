@@ -548,5 +548,6 @@ class CustomerLookupTest extends TestCase
         $indexResp->assertStatus(200);
         $indexResp->assertSee('6295409652', false);
         $indexResp->assertSee("'tel:' + (customer.phone || '').replace", false);
+        $indexResp->assertSee('whatsAppUrl(customer.phone)', false);
     }
 }

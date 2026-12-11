@@ -212,9 +212,12 @@ class AdminUserKhatabookReportTest extends TestCase
 
         // Table Customer/Mobile cell
         $this->assertStringContainsString('href="tel:9153463966"', $row[2]);
+        $this->assertStringContainsString('href="https://wa.me/919153463966"', $row[2]);
         // Expanded Details drawer Contact & Nominee card
         $this->assertStringContainsString('href="tel:9153463966"', $row[13]);
+        $this->assertStringContainsString('href="https://wa.me/919153463966"', $row[13]);
         // Mobile / Card view
         $this->assertStringContainsString('href="tel:9153463966"', $row[14]);
+        $this->assertStringContainsString('href="https://wa.me/919153463966"', $row[14]);
     }
 }

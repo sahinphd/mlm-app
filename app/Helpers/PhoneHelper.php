@@ -159,4 +159,25 @@ class PhoneHelper
 
         return $phone;
     }
+
+    /**
+     * Format a phone number into digits suitable for wa.me links.
+     */
+    public static function toWhatsAppDigits(?string $phone): ?string
+    {
+        if (empty($phone)) {
+            return null;
+        }
+
+        $digits = preg_replace('/[^0-9]/', '', $phone);
+        if ($digits === '') {
+            return null;
+        }
+
+        if (strlen($digits) === 10) {
+            return '91' . $digits;
+        }
+
+        return $digits;
+    }
 }
